@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ابزار سازنده EADGem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap'); body{font-family:'Vazirmatn',sans-serif;}</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 flex items-center justify-center">
+  <div class="max-w-lg w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+    <h1 class="text-lg font-bold text-indigo-400">ابزار سازنده EADGem (کد فعال‌سازی ۱.۵ دلاری)</h1>
+    <p class="text-xs text-slate-400">کد یک‌بارمصرف اختصاصی گوشی با اعتبار کل ۱.۵ دلار و سقف ۶ ساعته ۰.۲ دلار</p>
+    <div>
+      <label class="block text-xs mb-1">شناسه گوشی کاربر (Device ID):</label>
+      <input id="devId" type="text" placeholder="AND-7C7C46E3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono uppercase" style="direction:ltr" />
+    </div>
+    <div>
+      <label class="block text-xs mb-1">رمز سازنده (ADMIN_SECRET):</label>
+      <input id="secret" type="text" value="EAD-2026-SECRET" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono" style="direction:ltr" />
+    </div>
+    <button id="genBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">تولید کد یک‌بارمصرف</button>
+    <div id="outBox" class="hidden p-4 rounded-xl bg-slate-800 border border-emerald-500/40 space-y-2">
+      <div class="text-xs text-emerald-400">کد آماده ارسال به کاربر:</div>
+      <div id="codeOut" class="text-lg font-mono font-bold text-center tracking-wider select-all" style="direction:ltr"></div>
+      <button id="copyBtn" class="w-full py-1.5 rounded-lg bg-emerald-600 text-white text-xs">کپی کد</button>
+    </div>
+  </div>
+  <script>
+    function fnvSig(payload) {
+      let h = 2166136261;
+      for (let i = 0; i < payload.length; i++) { h ^= payload.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(0, 6);
+    }
+    document.getElementById('genBtn').onclick = () => {
+      const dev = document.getElementById('devId').value.trim().toUpperCase();
+      const sec = document.getElementById('secret').value.trim();
+      if (!dev || !sec) return alert('شناسه گوشی و رمز را وارد کنید');
+      const nonce = Math.random().toString(36).substring(2, 6).toUpperCase().padEnd(4, 'X');
+      const sig = fnvSig(`${dev}:GEM:${nonce}:${sec}`);
+      document.getElementById('codeOut').textContent = `EAD-GEM-${nonce}-${sig}`;
+      document.getElementById('outBox').classList.remove('hidden');
+    };
+    document.getElementById('copyBtn').onclick = () => {
+      const txt = document.getElementById('codeOut').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => alert('کپی شد!')).catch(() => fallbackCopy(txt));
+      } else fallbackCopy(txt);
+    };
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); alert('کپی شد!');
+    }
+  </script>
+</body>
+</html>
